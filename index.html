@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Uma carta para você</title>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#e4e7f1;--bg2:#f7d3de;--paper:#fff7f6;--ink:#2a2335;--muted:#6b5565;--line:#efc3cf;--accent:#b8456b;--on-accent:#fff;--warm:#d9822b;--shadow:rgba(120,50,80,.22);--pink:#f5bdcc;--blue:#2a78bd;--bow:#f29bb6;--bow-deep:#d1658b;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a2b;--bg2:#4a2a41;--paper:#2a2237;--ink:#f3e8ee;--muted:#d0b7c6;--line:#5a3a55;--accent:#f4a6bd;--on-accent:#2a1020;--warm:#f2a65a;--shadow:rgba(0,0,0,.55);--pink:#c47a97;--blue:#6cb8f0;--bow:#f7b0c6;--bow-deep:#e58aa8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a2b;--bg2:#4a2a41;--paper:#2a2237;--ink:#f3e8ee;--muted:#d0b7c6;--line:#5a3a55;--accent:#f4a6bd;--on-accent:#2a1020;--warm:#f2a65a;--shadow:rgba(0,0,0,.55);--pink:#c47a97;--blue:#6cb8f0;--bow:#f7b0c6;--bow-deep:#e58aa8;color-scheme:dark}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;display:grid;place-items:center;padding:1.5rem 1.2rem;background:var(--bg) linear-gradient(var(--bg) 35%,var(--bg2)) fixed;color:var(--ink);font:400 1.1rem/1.75 Kalam,"Segoe Print","Bradley Hand",cursive}
+[hidden]{display:none!important}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+
+.scene{display:grid;gap:1.6rem;justify-items:center;text-align:center}
+.scene h1{margin:0;font:700 clamp(2rem,8.5vw,3rem)/1.15 Kalam,"Segoe Print","Bradley Hand",cursive;transform:rotate(-1.5deg);color:var(--accent)}
+.hint{margin:0;color:var(--muted);font:400 1rem Kalam,cursive}
+
+.photo{position:relative;width:min(76vw,300px);padding:14px 14px 76px;border:0;background:#fff3f1;box-shadow:0 20px 40px var(--shadow);transform:rotate(-3deg);cursor:pointer}
+.pic{position:relative;display:block;aspect-ratio:1;overflow:hidden;background:linear-gradient(#3b4a7a,#a08bc0 45%,#f5a9bf 75%,#fbd3a8);filter:brightness(.15) saturate(.1) blur(6px);transition:filter 2.4s ease-out}
+.pic i{position:absolute;display:block}
+.sun{left:20%;bottom:27%;width:24%;aspect-ratio:1;border-radius:50%;background:#ffe9d2;box-shadow:0 0 30px 10px rgba(255,190,214,.7)}
+.cliff{left:46%;right:0;bottom:22%;height:13%;background:#2a2142;clip-path:polygon(0 100%,10% 45%,38% 25%,70% 35%,100% 0,100% 100%)}
+.tower{left:64%;bottom:30%;width:9%;height:34%;background:#ece5d6;clip-path:polygon(16% 100%,84% 100%,68% 20%,32% 20%)}
+.lamp{left:63%;bottom:62%;width:11%;height:7%;background:#2a2142;border-radius:2px 2px 0 0}
+.sea{left:0;right:0;bottom:0;height:24%;background:linear-gradient(#4a5a8a,#27305a)}
+.developed .pic{filter:none}
+.cap{position:absolute;left:0;right:0;bottom:12px;font:700 1.4rem/1.15 Kalam,cursive;color:#a24366;opacity:0;transition:opacity 1s 1.8s}
+.developed .cap{opacity:1}
+.cap small{display:block;margin-top:2px;font:400 .95rem/1.3 Kalam,cursive;color:#7a5a6a}
+.photo .bf{position:absolute;top:-22px;right:-18px;width:52px;opacity:0}
+.developed .bf{animation:land 1.6s 1.1s ease-out forwards}
+@keyframes land{from{opacity:0;transform:translate(-150px,-90px) rotate(-25deg)}to{opacity:1;transform:rotate(12deg)}}
+
+.bf{display:block;fill:var(--blue)}
+.bf .wl,.bf .wr{transform-origin:20px 15px;animation:flap .5s ease-in-out infinite alternate}
+@keyframes flap{to{transform:scaleX(.3)}}
+
+.paper{position:relative;width:min(100%,600px);padding:2.8rem 2rem 2.4rem;background:var(--paper);box-shadow:0 22px 50px var(--shadow);animation:rise .9s ease both}
+.paper::before{content:"";position:absolute;top:-14px;left:50%;width:120px;height:28px;transform:translateX(-50%) rotate(-2deg);background:var(--pink);opacity:.85}
+.paper h2{margin:0 0 1rem;font:700 2.2rem/1.2 Kalam,cursive;color:var(--accent)}
+.paper p{margin:0 0 1.1rem;max-width:60ch}
+.sign{text-align:right;font:700 1.4rem/1.3 Kalam,cursive;color:var(--accent)}
+.ask,.yes{margin-top:2rem;padding-top:1.6rem;border-top:6px dotted var(--pink);text-align:center}
+.ask h3,.yes h3{margin:0 0 1.1rem;font:700 1.9rem/1.25 Kalam,cursive}
+.ask p,.yes p{margin-left:auto;margin-right:auto}
+.paper .ask .dica{display:block;width:100%;max-width:none;margin:1.8rem 0 0;padding:0 .5rem;text-align:center;text-wrap:balance}
+.btns{display:flex;gap:1rem;justify-content:center;min-height:4rem}
+.b{padding:.5rem 1.8rem;border-radius:999px;border:2px solid var(--accent);cursor:pointer;font:700 1.15rem Kalam,cursive;transition:transform .25s}
+.sim{background:var(--accent);color:var(--on-accent)}
+.nao{background:transparent;color:var(--accent)}
+.dica{min-height:2.4rem;margin:.8rem 0 0;color:var(--muted);font:400 1rem/1.4 Kalam,cursive}
+.ep{margin:0 0 -.8rem;color:var(--muted);font:700 1.1rem Kalam,cursive}
+.perch{position:absolute;top:16px;right:20px;width:36px;transform:rotate(14deg)}
+.perch .wl,.perch .wr{animation-duration:1.4s}
+.stat{display:flex;align-items:center;gap:.7rem;max-width:380px;margin:1.4rem auto 0;font:700 1rem Kalam,cursive}
+.bar{flex:1;height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width 1.6s .6s ease-out}
+.yes.show .bar i{width:100%}
+.stat-note{margin:.5rem auto 0;color:var(--muted);font:400 .95rem Kalam,cursive}
+.fim{margin:1.4rem 0 0;color:var(--accent);font:700 1.15rem Kalam,cursive}
+.paper::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:16px;background:radial-gradient(circle at 8px 0,var(--paper) 7px,transparent 8px) 0 0/16px 16px repeat-x;pointer-events:none}
+.bow{display:block;fill:var(--bow);filter:drop-shadow(0 2px 2px rgba(120,40,70,.25))}
+.bow .k{fill:var(--bow-deep)}
+.pbow{position:absolute;top:-18px;left:-16px;width:56px;transform:rotate(-20deg)}
+.tbow{position:absolute;top:-30px;left:50%;width:70px;transform:translateX(-50%)}
+.player{position:fixed;z-index:20;top:0;left:0;right:0;display:flex;align-items:center;gap:.7rem;padding:calc(env(safe-area-inset-top,0px) + .55rem) 1rem .65rem;background:var(--paper);background:color-mix(in srgb,var(--paper) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);box-shadow:0 6px 18px var(--shadow);transform:translateY(-120%);transition:transform .8s ease}
+.player.on{transform:none}
+.player .note{font-size:1.3rem;color:var(--accent)}
+.player .tit{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 .95rem/1.2 Kalam,cursive}
+.player .tit small{display:block;font:400 .78rem Kalam,cursive;color:var(--muted)}
+.pbtn{width:2.4rem;height:2.4rem;padding:0;border-radius:50%;border:2px solid var(--accent);background:var(--accent);color:var(--on-accent);cursor:pointer;font-size:.9rem;line-height:1;display:grid;place-items:center}
+.pbtn.ghost{background:transparent;color:var(--accent)}
+.prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--line)}
+.prog i{display:block;height:100%;width:0;background:var(--accent)}
+.ytbox{position:fixed;left:-400px;top:0;width:200px;height:200px;pointer-events:none}
+body.tocando{padding-top:4.8rem}
+body.tocando #toast{top:calc(env(safe-area-inset-top,0px) + 4.4rem)}
+.inner.rw{animation:rw .9s steps(9) both}
+@keyframes rw{20%{filter:hue-rotate(60deg) contrast(1.3);transform:translateX(-6px) skewX(3deg)}40%{filter:hue-rotate(-70deg) blur(1px);transform:translateX(7px)}60%{filter:sepia(.9) blur(2px);transform:translateX(-4px) skewX(-3deg)}to{filter:none;transform:none}}
+#rwind{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:rgba(42,120,189,.18);font:700 2.2rem Kalam,cursive;color:var(--blue);pointer-events:none;animation:fade .9s both}
+@keyframes fade{50%{opacity:1}from,to{opacity:0}}
+
+#toast{position:fixed;z-index:10;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;max-width:min(80vw,300px);padding:.6rem 1rem;background:var(--paper);border-left:4px solid var(--bow);box-shadow:0 8px 20px var(--shadow);font:700 1.1rem/1.3 Kalam,cursive;animation:fade2 4.5s both}
+@keyframes fade2{8%,85%{opacity:1}from,to{opacity:0}}
+.fl{position:fixed;bottom:-50px;pointer-events:none;z-index:9;animation:float linear forwards}
+@keyframes float{to{transform:translate(var(--dx),-118vh) rotate(var(--r))}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}.bf .wl,.bf .wr{animation:none!important}}
+</style>
+</head>
+<body>
+
+<template id="bf"><svg class="bf" viewBox="0 0 40 30" aria-hidden="true"><path class="wl" d="M20 15C12-2-2 2 2 14C4 22 14 24 20 15Z"/><path class="wr" d="M20 15C28-2 42 2 38 14C36 22 26 24 20 15Z"/><rect x="19" y="9" width="2" height="12" rx="1" fill="#14222f"/></svg></template>
+
+<template id="bow"><svg class="bow" viewBox="0 0 60 40" aria-hidden="true"><path d="M30 20C14 2 2 6 4 20C6 34 18 36 30 20Z"/><path d="M30 20C46 2 58 6 56 20C54 34 42 36 30 20Z"/><path d="M28 24L19 38L27 35L30 26Z"/><path d="M32 24L41 38L33 35L30 26Z"/><circle class="k" cx="30" cy="20" r="5"/></svg></template>
+
+<main class="scene" id="scene">
+  <p class="ep">Episódio 1: Revelar</p>
+  <h1 id="titulo"></h1>
+  <button class="photo" id="photo" aria-label="Revelar a foto">
+    <span class="pic" aria-hidden="true"><i class="sun"></i><i class="cliff"></i><i class="tower"></i><i class="lamp"></i><i class="sea"></i></span>
+    <span class="cap"><span id="cap"></span><small id="cap2"></small></span>
+  </button>
+  <p class="hint">Toque na foto para revelar</p>
+</main>
+
+<article class="paper" id="letter" hidden>
+  <div class="inner" id="inner">
+    <h2 id="para"></h2>
+    <div id="texto"></div>
+    <p class="sign" id="de"></p>
+
+    <section class="ask" id="ask">
+      <h3>Quer namorar comigo?</h3>
+      <div class="btns">
+        <button class="b sim" id="sim">Sim</button>
+        <button class="b nao" id="nao">Não</button>
+      </div>
+      <p class="dica" id="dica" aria-live="polite"></p>
+    </section>
+
+    <section class="yes" id="yes" hidden>
+      <h3 id="yTitulo"></h3>
+      <p id="yTexto"></p>
+      <div class="stat"><span>Sim</span><div class="bar"><i></i></div><span>100%</span></div>
+      <p class="stat-note" id="sNote"></p>
+      <p class="fim" id="fim"></p>
+    </section>
+  </div>
+</article>
+
+<div id="rwind" hidden aria-hidden="true">⏪ voltando no tempo…</div>
+<div id="toast" role="status" hidden></div>
+
+<div class="player" id="player" aria-label="Música">
+  <span class="note" aria-hidden="true">♪</span>
+  <div class="tit"><span id="mTit"></span><small id="mSub"></small></div>
+  <button class="pbtn" id="mPlay" aria-label="Tocar">▶</button>
+  <button class="pbtn ghost" id="mMute" aria-label="Silenciar">🔊</button>
+  <div class="prog"><i id="mProg"></i></div>
+</div>
+<div class="ytbox" aria-hidden="true"><div id="yt"></div></div>
+
+<script>
+const C = {
+  para: "Maria",
+  de: "Gabriel",
+  local: "em Arcadia Bay",
+  musica: {
+    arquivo: "",   // nome do mp3 na mesma pasta, ex.: "musica.mp3" (se preencher, ignora o YouTube)
+    id: "Kn-kB20ByKQ",   // YouTube: link inteiro, v=ID ou só o ID
+    titulo: "Vou contar para São Paulo", inicio: 12, volume: 70
+  },
+  carta: [
+
+    "Eu procurei um jeito melhor de te dizer isso e acabei escolhendo escrever. Dito do jeito mais simples: eu estou perdidamente apaixonado por você.",
+    "Eu queria te chamar para passear, almoçar sem pressa e ter o seu abraço por perto. Eu até já escolhi a aliança que quero te dar, aquela da Pandora com o coração vermelho. A vontade de sentir o seu toque, às vezes, me tira o sossego.",
+    "Eu quero que você nunca duvide de quem é, porque eu amo exatamente quem você é. Queria que você pudesse se ver como eu te vejo, e que a gente aprendesse a te amar juntos.",
+    "Eu nunca esqueci a primeira foto sua que eu vi. Ali eu já senti que você era especial, e cada dia me dá mais um motivo para te amar. Você é, de todos os jeitos possíveis, tudo o que eu sonhava encontrar. Cada detalhe seu me fascina, e só de pensar em você eu fico com borboletas no estômago.",
+    "Desde que você chegou, os dias ficaram mais leves. Eu me pego sorrindo com coisas pequenas: o seu jeito de rir, o seu cuidado, a forma como tudo parece mais fácil quando você está por perto.",
+    "Se eu pudesse voltar no tempo, não mudaria nada, porque cada momento me trouxe até você.",
+    "Dizem que o bater de asas de uma borboleta pode mudar o mundo inteiro. Acho que o meu foi ter te conhecido.",
+    "E nos dias em que tudo parece bagunçado, é em você que eu penso: você é o meu farol.",
+    "Então, com a ansiedade à flor da pele, eu te pergunto uma coisa:"
+  ],
+  rewind: [
+    "Eu voltei no tempo. A pergunta continua aqui.",
+    "De novo? Em todas as linhas do tempo, a pergunta é a mesma.",
+    "Já testei todas as possibilidades: em todas elas você diz sim. 💙",
+    "Eu viveria por 33.550.336 loops só para te ter um dia.",
+    "Tudo bem, eu tenho paciência. Voltar no tempo não muda o que eu sinto."
+  ],
+  simTitulo: "Agora é oficial.",
+  simTexto: "Obrigado por dizer sim, Maria. Prometo cuidar de nós todos os dias.",
+  toast: "Escolha registrada: isso muda tudo (do melhor jeito).",
+  stat: "Mesmo voltando no tempo, todas as linhas do tempo escolheram a mesma coisa.",
+  fim: "Fim do episódio 1. Próximo episódio: nós dois. 🎀"
+};
+
+const $ = s => document.querySelector(s);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const mk = () => $("#bf").content.firstElementChild.cloneNode(true);
+const mkBow = c => { const b = $("#bow").content.firstElementChild.cloneNode(true); b.classList.add(c); return b; };
+$("#photo").appendChild(mkBow("pbow"));
+
+document.title = "Uma carta para " + C.para;
+$("#titulo").textContent = "Uma carta para " + C.para;
+$("#cap").textContent = C.para + " & " + C.de;
+$("#cap2").textContent = C.local;
+$("#para").textContent = "Para " + C.para + ",";
+$("#de").textContent = "Com todo o meu amor, " + C.de;
+$("#yTitulo").textContent = C.simTitulo;
+$("#yTexto").textContent = C.simTexto;
+$("#sNote").textContent = C.stat;
+$("#fim").textContent = C.fim;
+C.carta.forEach(t => { const p = document.createElement("p"); p.textContent = t; $("#texto").appendChild(p); });
+
+const musica = (() => {
+  const M = C.musica;
+  const bar = $("#player"), play = $("#mPlay"), mute = $("#mMute");
+  const limpaId = s => { s = String(s || "").trim(); const m = s.match(/(?:[?&]v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/) || s.match(/^(?:v=)?([\w-]{11})$/); return m ? m[1] : ""; };
+  const ID = limpaId(M && M.id);
+  const ARQ = String((M && M.arquivo) || "").trim();
+  const ok = !!(ARQ || ID);
+  const inicio = (M && M.inicio) || 0;
+  const urlYT = "https://www.youtube.com/watch?v=" + ID + "&t=" + inicio + "s";
+  let yt = null, au = null, pronto = false, quer = false, tocando = false, jaTocou = false, mudo = false, falhou = false;
+
+  function atualiza() {
+    play.textContent = tocando ? "❚❚" : "▶";
+    play.setAttribute("aria-label", tocando ? "Pausar" : "Tocar");
+    $("#mSub").textContent = falhou
+      ? (ARQ ? "não achei o arquivo de música · toque em ▶ para tentar" : "não tocou aqui · toque em ▶ para abrir no YouTube")
+      : tocando ? "tocando agora" : (jaTocou ? "pausado" : "toque em ▶ para ouvir");
+    mute.textContent = mudo ? "🔇" : "🔊";
+    mute.setAttribute("aria-label", mudo ? "Ativar o som" : "Silenciar");
+  }
+  function falha() { falhou = true; tocando = false; atualiza(); }
+  function progresso() {
+    if (au) { if (au.duration) $("#mProg").style.width = (au.currentTime / au.duration * 100) + "%"; return; }
+    if (!pronto || !yt.getDuration) return;
+    const d = yt.getDuration();
+    if (d) $("#mProg").style.width = (yt.getCurrentTime() / d * 100) + "%";
+  }
+
+  if (ARQ) {
+    au = new Audio(ARQ);
+    au.preload = "auto";
+    au.volume = (M.volume || 70) / 100;
+    au.addEventListener("play", () => { tocando = true; jaTocou = true; falhou = false; atualiza(); });
+    au.addEventListener("pause", () => { tocando = false; atualiza(); });
+    au.addEventListener("ended", () => { au.currentTime = inicio; au.play().catch(() => {}); });
+    au.addEventListener("error", falha);
+  } else if (ok) {
+    window.onYouTubeIframeAPIReady = () => {
+      yt = new YT.Player("yt", {
+        host: "https://www.youtube-nocookie.com",
+        videoId: ID,
+        playerVars: { origin: /^https?:/.test(location.protocol) ? location.origin : undefined, controls: 0, disablekb: 1, playsinline: 1, rel: 0, modestbranding: 1, start: inicio },
+        events: {
+          onReady() { pronto = true; yt.setVolume(M.volume || 70); if (quer) yt.playVideo(); },
+          onStateChange(e) {
+            tocando = e.data === 1;
+            if (tocando) jaTocou = true;
+            if (e.data === 0) { yt.seekTo(inicio); yt.playVideo(); }
+            atualiza();
+          },
+          onError() { falha(); }
+        }
+      });
+    };
+    const sc = document.createElement("script");
+    sc.src = "https://www.youtube.com/iframe_api";
+    sc.onerror = falha;
+    document.head.appendChild(sc);
+  }
+
+  play.addEventListener("click", () => {
+    if (au) { au.paused ? au.play().catch(falha) : au.pause(); return; }
+    if (falhou) { window.open(urlYT, "_blank", "noopener"); return; }
+    if (pronto) { tocando ? yt.pauseVideo() : yt.playVideo(); }
+  });
+  mute.addEventListener("click", () => {
+    mudo = !mudo;
+    if (au) au.muted = mudo;
+    else if (pronto) { mudo ? yt.mute() : yt.unMute(); }
+    atualiza();
+  });
+  setInterval(progresso, 500);
+  return {
+    iniciar() {
+      if (!ok) return;
+      $("#mTit").textContent = M.titulo;
+      bar.classList.add("on");
+      document.body.classList.add("tocando");
+      quer = true;
+      if (au) { if (inicio) au.currentTime = inicio; au.play().catch(falha); }
+      else {
+        setTimeout(() => { if (!pronto && !falhou) falha(); }, 8000);
+        if (pronto) yt.playVideo();
+      }
+      atualiza();
+    },
+    voltar() {
+      if (au) au.currentTime = Math.max(inicio, au.currentTime - 10);
+      else if (pronto && yt.getCurrentTime) yt.seekTo(Math.max(inicio, yt.getCurrentTime() - 10), true);
+    }
+  };
+})();
+
+$("#photo").addEventListener("click", e => {
+  const ph = e.currentTarget;
+  ph.classList.add("developed");
+  musica.iniciar();
+  ph.disabled = true;
+  ph.appendChild(mk());
+  setTimeout(() => {
+    $("#scene").hidden = true;
+    $("#letter").hidden = false;
+    { const b = mk(); b.classList.add("perch"); $("#letter").appendChild(b); $("#letter").appendChild(mkBow("tbow")); }
+    window.scrollTo(0, 0);
+  }, reduce ? 0 : 4400);
+});
+
+let n = 0;
+$("#nao").addEventListener("click", () => {
+  const msg = C.rewind[Math.min(n, C.rewind.length - 1)];
+  n++;
+  musica.voltar();
+  if (reduce) { $("#dica").textContent = msg; return; }
+  const inner = $("#inner");
+  inner.classList.remove("rw"); void inner.offsetWidth; inner.classList.add("rw");
+  $("#dica").textContent = "";
+  const r = $("#rwind");
+  r.hidden = false;
+  setTimeout(() => { r.hidden = true; $("#dica").textContent = msg; }, 900);
+});
+
+$("#sim").addEventListener("click", () => {
+  $("#ask").hidden = true;
+  $("#yes").hidden = false;
+  setTimeout(() => $("#yes").classList.add("show"), 50);
+  const t = $("#toast");
+  t.textContent = C.toast;
+  t.hidden = false;
+  setTimeout(() => { t.hidden = true; }, 4600);
+  if (reduce) return;
+  for (let i = 0; i < 18; i++) {
+    const b = mk();
+    b.classList.add("fl");
+    b.style.cssText = "left:" + Math.random() * 92 + "vw;width:" + (26 + Math.random() * 22) + "px;--dx:" + (Math.random() * 120 - 60) + "px;--r:" + (Math.random() * 60 - 30) + "deg;animation-duration:" + (5 + Math.random() * 4) + "s;animation-delay:" + Math.random() * 2 + "s";
+    document.body.appendChild(b);
+    setTimeout(() => b.remove(), 11500);
+  }
+});
+</script>
+</body>
+</html>
