@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<link rel="icon" href="/icon.jpg">
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
@@ -70,18 +71,20 @@ button{font:inherit}
 .bow .k{fill:var(--bow-deep)}
 .pbow{position:absolute;top:-18px;left:-16px;width:56px;transform:rotate(-20deg)}
 .tbow{position:absolute;top:-30px;left:50%;width:70px;transform:translateX(-50%)}
-.player{position:fixed;z-index:20;top:0;left:0;right:0;display:flex;align-items:center;gap:.7rem;padding:calc(env(safe-area-inset-top,0px) + .55rem) 1rem .65rem;background:var(--paper);background:color-mix(in srgb,var(--paper) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);box-shadow:0 6px 18px var(--shadow);transform:translateY(-120%);transition:transform .8s ease}
+.player{position:fixed;z-index:20;top:0;left:0;right:0;display:flex;align-items:center;gap:.7rem;padding:calc(env(safe-area-inset-top,0px) + .55rem) 1rem .95rem;background:var(--paper);background:color-mix(in srgb,var(--paper) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);box-shadow:0 6px 18px var(--shadow);transform:translateY(-120%);transition:transform .8s ease}
 .player.on{transform:none}
 .player .note{font-size:1.3rem;color:var(--accent)}
 .player .tit{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 .95rem/1.2 Kalam,cursive}
 .player .tit small{display:block;font:400 .78rem Kalam,cursive;color:var(--muted)}
 .pbtn{width:2.4rem;height:2.4rem;padding:0;border-radius:50%;border:2px solid var(--accent);background:var(--accent);color:var(--on-accent);cursor:pointer;font-size:.9rem;line-height:1;display:grid;place-items:center}
 .pbtn.ghost{background:transparent;color:var(--accent)}
-.prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--line)}
-.prog i{display:block;height:100%;width:0;background:var(--accent)}
+.prog{position:absolute;left:0;right:0;bottom:0;height:14px;cursor:pointer;touch-action:none;background:linear-gradient(var(--line),var(--line)) left bottom/100% 3px no-repeat}
+.prog i{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--accent);pointer-events:none}
+#mVol{flex:none;width:64px;height:1.6rem;margin:0;accent-color:var(--accent);cursor:pointer}
+@media (max-width:420px){.player{gap:.5rem}.player .note{display:none}#mVol{width:52px}}
 .ytbox{position:fixed;left:-400px;top:0;width:200px;height:200px;pointer-events:none}
-body.tocando{padding-top:4.8rem}
-body.tocando #toast{top:calc(env(safe-area-inset-top,0px) + 4.4rem)}
+body.tocando{padding-top:5.1rem}
+body.tocando #toast{top:calc(env(safe-area-inset-top,0px) + 4.7rem)}
 .inner.rw{animation:rw .9s steps(9) both}
 @keyframes rw{20%{filter:hue-rotate(60deg) contrast(1.3);transform:translateX(-6px) skewX(3deg)}40%{filter:hue-rotate(-70deg) blur(1px);transform:translateX(7px)}60%{filter:sepia(.9) blur(2px);transform:translateX(-4px) skewX(-3deg)}to{filter:none;transform:none}}
 #rwind{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:rgba(42,120,189,.18);font:700 2.2rem Kalam,cursive;color:var(--blue);pointer-events:none;animation:fade .9s both}
@@ -144,7 +147,8 @@ body.tocando #toast{top:calc(env(safe-area-inset-top,0px) + 4.4rem)}
   <div class="tit"><span id="mTit"></span><small id="mSub"></small></div>
   <button class="pbtn" id="mPlay" aria-label="Tocar">▶</button>
   <button class="pbtn ghost" id="mMute" aria-label="Silenciar">🔊</button>
-  <div class="prog"><i id="mProg"></i></div>
+  <input type="range" id="mVol" min="0" max="100" step="1" aria-label="Volume">
+  <div class="prog" id="mBar" role="slider" tabindex="0" aria-label="Posição da música" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="mProg"></i></div>
 </div>
 <div class="ytbox" aria-hidden="true"><div id="yt"></div></div>
 
@@ -204,36 +208,62 @@ C.carta.forEach(t => { const p = document.createElement("p"); p.textContent = t;
 
 const musica = (() => {
   const M = C.musica;
-  const bar = $("#player"), play = $("#mPlay"), mute = $("#mMute");
+  const bar = $("#player"), play = $("#mPlay"), mute = $("#mMute"), volEl = $("#mVol"), prog = $("#mBar");
   const limpaId = s => { s = String(s || "").trim(); const m = s.match(/(?:[?&]v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/) || s.match(/^(?:v=)?([\w-]{11})$/); return m ? m[1] : ""; };
   const ID = limpaId(M && M.id);
   const ARQ = String((M && M.arquivo) || "").trim();
   const ok = !!(ARQ || ID);
   const inicio = (M && M.inicio) || 0;
   const urlYT = "https://www.youtube.com/watch?v=" + ID + "&t=" + inicio + "s";
-  let yt = null, au = null, pronto = false, quer = false, tocando = false, jaTocou = false, mudo = false, falhou = false;
+  let yt = null, au = null, pronto = false, quer = false, tocando = false, jaTocou = false, mudo = false, falhou = false, arrastando = false;
+  let vol = Math.min(100, Math.max(0, M && M.volume != null ? M.volume : 70));
 
+  // iPhone ignora o volume pelo código (só vale o botão físico): nesse caso esconde o controle
+  const volOk = (() => { try { const a = new Audio(); a.volume = .5; return a.volume === .5; } catch (e) { return false; } })();
+  if (!volOk) volEl.hidden = true;
+  volEl.value = vol;
+
+  const fmt = t => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
+  const duracao = () => { const d = au ? au.duration : (pronto && yt.getDuration ? yt.getDuration() : 0); return Number.isFinite(d) ? d : 0; };
+  const atual = () => au ? au.currentTime : (pronto && yt.getCurrentTime ? yt.getCurrentTime() : 0);
+
+  function subTxt() {
+    if (falhou) return ARQ ? "não achei o arquivo de música · toque em ▶ para tentar" : "não tocou aqui · toque em ▶ para abrir no YouTube";
+    if (!jaTocou) return "toque em ▶ para ouvir";
+    const d = duracao();
+    return (tocando ? "tocando" : "pausado") + (d ? " · " + fmt(atual()) + " / " + fmt(d) : "");
+  }
   function atualiza() {
     play.textContent = tocando ? "❚❚" : "▶";
     play.setAttribute("aria-label", tocando ? "Pausar" : "Tocar");
-    $("#mSub").textContent = falhou
-      ? (ARQ ? "não achei o arquivo de música · toque em ▶ para tentar" : "não tocou aqui · toque em ▶ para abrir no YouTube")
-      : tocando ? "tocando agora" : (jaTocou ? "pausado" : "toque em ▶ para ouvir");
-    mute.textContent = mudo ? "🔇" : "🔊";
-    mute.setAttribute("aria-label", mudo ? "Ativar o som" : "Silenciar");
+    $("#mSub").textContent = subTxt();
+    const sem = mudo || vol === 0;
+    mute.textContent = sem ? "🔇" : "🔊";
+    mute.setAttribute("aria-label", sem ? "Ativar o som" : "Silenciar");
   }
   function falha() { falhou = true; tocando = false; atualiza(); }
   function progresso() {
-    if (au) { if (au.duration) $("#mProg").style.width = (au.currentTime / au.duration * 100) + "%"; return; }
-    if (!pronto || !yt.getDuration) return;
-    const d = yt.getDuration();
-    if (d) $("#mProg").style.width = (yt.getCurrentTime() / d * 100) + "%";
+    const d = duracao();
+    if (d) {
+      const f = atual() / d * 100;
+      if (!arrastando) $("#mProg").style.width = f + "%";
+      prog.setAttribute("aria-valuenow", Math.round(f));
+    }
+    if (jaTocou && !falhou) $("#mSub").textContent = subTxt();
+  }
+  function aplicaVol() {
+    if (au) { au.volume = vol / 100; au.muted = mudo; }
+    else if (pronto) { yt.setVolume(vol); mudo ? yt.mute() : yt.unMute(); }
+  }
+  function buscar(t, final) {
+    if (au) au.currentTime = t;
+    else if (pronto) yt.seekTo(t, final !== false);
   }
 
   if (ARQ) {
     au = new Audio(ARQ);
     au.preload = "auto";
-    au.volume = (M.volume || 70) / 100;
+    au.volume = vol / 100;
     au.addEventListener("play", () => { tocando = true; jaTocou = true; falhou = false; atualiza(); });
     au.addEventListener("pause", () => { tocando = false; atualiza(); });
     au.addEventListener("ended", () => { au.currentTime = inicio; au.play().catch(() => {}); });
@@ -245,7 +275,7 @@ const musica = (() => {
         videoId: ID,
         playerVars: { origin: /^https?:/.test(location.protocol) ? location.origin : undefined, controls: 0, disablekb: 1, playsinline: 1, rel: 0, modestbranding: 1, start: inicio },
         events: {
-          onReady() { pronto = true; yt.setVolume(M.volume || 70); if (quer) yt.playVideo(); },
+          onReady() { pronto = true; aplicaVol(); if (quer) yt.playVideo(); },
           onStateChange(e) {
             tocando = e.data === 1;
             if (tocando) jaTocou = true;
@@ -268,11 +298,35 @@ const musica = (() => {
     if (pronto) { tocando ? yt.pauseVideo() : yt.playVideo(); }
   });
   mute.addEventListener("click", () => {
-    mudo = !mudo;
-    if (au) au.muted = mudo;
-    else if (pronto) { mudo ? yt.mute() : yt.unMute(); }
-    atualiza();
+    if (vol === 0) { vol = 70; volEl.value = vol; mudo = false; } else mudo = !mudo;
+    aplicaVol(); atualiza();
   });
+  volEl.addEventListener("input", () => {
+    vol = +volEl.value;
+    if (vol > 0) mudo = false;
+    aplicaVol(); atualiza();
+  });
+
+  // barra de progresso: clicar ou arrastar para ir a outro ponto; setas ← → pulam 5s
+  const irPara = (e, final) => {
+    const d = duracao(); if (!d) return;
+    const r = prog.getBoundingClientRect();
+    const f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    $("#mProg").style.width = (f * 100) + "%";
+    buscar(f * d, final);
+  };
+  prog.addEventListener("pointerdown", e => { arrastando = true; prog.setPointerCapture(e.pointerId); irPara(e, false); });
+  prog.addEventListener("pointermove", e => { if (arrastando) irPara(e, false); });
+  prog.addEventListener("pointerup", e => { if (!arrastando) return; arrastando = false; irPara(e, true); });
+  prog.addEventListener("pointercancel", () => { arrastando = false; });
+  prog.addEventListener("keydown", e => {
+    const d = duracao(); if (!d) return;
+    const passo = e.key === "ArrowRight" ? 5 : e.key === "ArrowLeft" ? -5 : 0;
+    if (!passo) return;
+    e.preventDefault();
+    buscar(Math.min(d, Math.max(0, atual() + passo)), true);
+  });
+
   setInterval(progresso, 500);
   return {
     iniciar() {
@@ -323,7 +377,31 @@ $("#nao").addEventListener("click", () => {
   setTimeout(() => { r.hidden = true; $("#dica").textContent = msg; }, 900);
 });
 
+function avisar() {
+  const chave = String(C.web3forms || "").trim();
+  if (!chave) return;
+  const dados = {
+    access_key: chave,
+    subject: "💙 " + C.para + " respondeu SIM!",
+    from_name: "Carta para " + C.para,
+    message: C.para + " apertou SIM. Antes disso, apertou NÃO " + n + (n === 1 ? " vez." : " vezes."),
+    resposta: "SIM",
+    vezes_nao: n,
+    data_hora: new Date().toLocaleString("pt-BR")
+  };
+  const enviar = tentativa => fetch("https://api.web3forms.com/submit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(dados)
+  })
+    .then(r => r.json())
+    .then(j => { if (!j.success) throw new Error(j.message); })
+    .catch(() => { if (tentativa < 3) setTimeout(() => enviar(tentativa + 1), 3000 * tentativa); });
+  enviar(1);
+}
+
 $("#sim").addEventListener("click", () => {
+  avisar();
   $("#ask").hidden = true;
   $("#yes").hidden = false;
   setTimeout(() => $("#yes").classList.add("show"), 50);
